@@ -1,0 +1,64 @@
+The supplies struct:
+- Water
+- Food
+- Medicine
+(sorted by importance)
+
+The family struct:
+- ID
+- Pointer to assigned relief center
+- Current supplies amount
+- Family Size
+- Contact
+
+Relief Center struct:
+- ID
+- Array of pointers to families
+- Supplies stock
+- Distribution log
+- Restock log
+
+Relief Request struct:
+- ID
+- Status
+- Date of creation
+- Date of resolution
+- Center
+- Family
+- Supplies requested
+- Needed by date
+
+Center supply redistribute request struct:
+- ID
+- Status
+- Date of creation
+- Date of resolution
+- Center
+- Requested from Center 
+- Supplies requested
+- Needed by date
+
+Center supply restock request struct:
+- ID
+- Status
+- Date of creation
+- Date of resolution
+- Center
+- Supplies requested
+- Needed by date
+
+Functionality (cli menu-driven):
+Register family
+Associate family to a center
+Display logs
+Sort families/centers by urgency (low supply, high demand)
+Sort relief request by urgency (close needed-by-date, high family urgency)
+Handle relief distribution request (center -> family)
+Handle redistribute request (center -> center)
+Handle restock request (gov -> center)
+Inventory Summary
+Requests Overview
+
+File Handling:
+Folder based categorization of data, where each file holds an entry in an array.
+The IDs are actual references saved, pointers are runtime-only, created on startup.
