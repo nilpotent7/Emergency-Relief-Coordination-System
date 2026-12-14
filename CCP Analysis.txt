@@ -1,8 +1,21 @@
+Constants
+MAX_FAMILIES_PER_CENTER = 100
+MAX_TRANSACTIONS_PER_CENTER = 100
+
 ID Representation: Negative values denote family IDs, positive values denote relief center IDs.
 String could be used for a more human-readable format, but its slower when indexing because of the need to convert back to integer.
 0 ID represents government.
 
+But there are more types of IDs than just 2. Better to switch to string, and create a parser.
+TNN => Transactions (0-19)
+FNN => Families (0-19)
+TNN => Transactions (0-19)
+TNN => Transactions (0-19)
+TNN => Transactions (0-19)
+
 Used ctime instead of chrono because of easier serialization (saving to file), since its just an int.
+
+union use??
 
 Transaction struct:
 - To ID
@@ -33,7 +46,6 @@ Relief Request struct:
 - ID
 - Status
 - Date of creation
-- Center
 - Family
 - Supplies requested
 - Needed by date
@@ -58,6 +70,10 @@ Center supply restock request struct:
 - Center
 - Supplies requested
 - Needed by date
+
+Helpers:
+ID Parser / Data fetch by ID
+Load Data from file
 
 Functionality (cli menu-driven):
 Register family
