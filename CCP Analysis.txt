@@ -7,11 +7,15 @@ String could be used for a more human-readable format, but its slower when index
 0 ID represents government.
 
 But there are more types of IDs than just 2. Better to switch to string, and create a parser.
-TNN => Transactions (0-19)
-FNN => Families (0-19)
-TNN => Transactions (0-19)
-TNN => Transactions (0-19)
-TNN => Transactions (0-19)
+TNNN => Transactions
+FNNN => Families
+CNNN => Centers
+RNNN => Relief Request
+SNNN => Resupply
+
+(Additional from IDs):
+G000 => Government
+D000 => Anonymous Donation
 
 Used ctime instead of chrono because of easier serialization (saving to file), since its just an int.
 
@@ -75,18 +79,35 @@ Helpers:
 ID Parser / Data fetch by ID
 Load Data from file
 
+=======================================================================
 Functionality (cli menu-driven):
+-----------------------------------------------------------------------
 Register family
+Display family
 Associate family to a center
+
+Register Center
+Display Center
+
 Display logs
-Sort families/centers by urgency (low supply, high demand)
-Sort relief request by urgency (close needed-by-date, high family urgency)
+Inventory Summary
+Requests Overview
+Families Overview
+Centers Overview
+
+View families/centers sorted by urgency (low supply, high demand)
+View relief request sorted by urgency (close needed-by-date, high family urgency)
+
 Handle relief distribution request (center -> family)
 Handle redistribute request (center -> center)
 Handle restock request (gov -> center)
-Inventory Summary
-Requests Overview
+Handle donation (resupply without request)
+=======================================================================
 
 File Handling:
-Folder based categorization of data, where each file holds an entry in an array.
+File based categorization of data, where each file holds entries of a specific type.
 The IDs are actual references saved, pointers are runtime-only, created on startup.
+
+Alert System:
+A permanent card on the CLI which displays most important alerts (center's supply shortage, family's request urgency, 
+Minimum stock amounts for Food, Water, and Medicine.

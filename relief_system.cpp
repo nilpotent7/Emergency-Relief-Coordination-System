@@ -6,6 +6,16 @@ using namespace std;
 const int MAX_FAMILIES_PER_CENTER = 100;
 const int MAX_TRANSACTIONS_PER_CENTER = 100;
 
+struct Supplies {
+    int food;
+    int water;
+    int medicine;
+};
+
+enum RequestStatus {
+    Pending, Urgent, Resolved, Denied
+};
+
 struct Transaction {
     string ID; // Denoted by TNNN
     
@@ -17,16 +27,11 @@ struct Transaction {
     time_t timestamp;
 };
 
-struct Supplies {
-    int food;
-    int water;
-    int medicine;
-};
-
 struct Family {
     string ID; // Denoted by FNNN
+
+    string headCNIC; // unique key
     int size;
-    string contact;
     
     Center* assignedCenter;
     Supplies stock;
@@ -34,18 +39,16 @@ struct Family {
 
 struct Center {
     string ID; // Denoted by CNNN
-    Family* assignedFamilies[MAX_FAMILIES_PER_CENTER];
+
     Supplies stock;
+    Family* assignedFamilies[MAX_FAMILIES_PER_CENTER];
     Transaction* distributions[MAX_TRANSACTIONS_PER_CENTER];
 };
 
 
-enum RequestStatus {
-    Pending, Urgent, Resolved, Denied
-};
-
 struct ReliefRequest {
     string ID; // Denoted by RNNN
+
     RequestStatus status;
     time_t requestedAt;
     
@@ -74,3 +77,4 @@ struct ResupplyRequest {
     time_t resolvedAt;
     Transaction* resolvedTransaction;
 };
+
