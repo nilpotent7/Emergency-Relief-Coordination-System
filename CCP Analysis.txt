@@ -1,3 +1,15 @@
+ID Representation: Negative values denote family IDs, positive values denote relief center IDs.
+String could be used for a more human-readable format, but its slower when indexing because of the need to convert back to integer.
+0 ID represents government.
+
+Used ctime instead of chrono because of easier serialization (saving to file), since its just an int.
+
+Transaction struct:
+- To ID
+- From ID
+- Amount
+- Date
+
 The supplies struct:
 - Water
 - Food
@@ -16,17 +28,17 @@ Relief Center struct:
 - Array of pointers to families
 - Supplies stock
 - Distribution log
-- Restock log
 
 Relief Request struct:
 - ID
 - Status
 - Date of creation
-- Date of resolution
 - Center
 - Family
 - Supplies requested
 - Needed by date
+- Date of resolution
+- Resolved transaction id
 
 Center supply redistribute request struct:
 - ID
