@@ -149,12 +149,12 @@ void SaveData() {
         // save assigned family IDs
         fileToSave << centers[i].familyCount << endl;
         for(int j = 0; j < centers[i].familyCount; j++)
-            centers[i].assignedFamilies[j]->ID;
+            fileToSave << centers[i].assignedFamilies[j]->ID;
 
         // save logged transaction IDs
         fileToSave << centers[i].distributionCount << endl;
         for(int j = 0; j < centers[i].distributionCount; j++)
-            centers[i].distributions[j]->ID;
+            fileToSave << centers[i].distributions[j]->ID;
 
     }
     fileToSave.close();
@@ -165,7 +165,7 @@ void SaveData() {
     for(int i = 0; i < reliefRequestCount; i++)
     {
         fileToSave << reliefRequests[i].ID << endl;
-        fileToSave << reliefRequests[i].status << endl;  // static cast maybe
+        fileToSave << static_cast<int>(reliefRequests[i].status) << endl;
         fileToSave << reliefRequests[i].requestedAt << endl; 
         fileToSave << reliefRequests[i].neededBy << endl; 
 
@@ -180,7 +180,7 @@ void SaveData() {
 
         fileToSave << reliefRequests[i].resolvedAt << endl; 
         if(reliefRequests[i].resolvedTransaction != nullptr)
-            fileToSave << reliefRequests[i].resolvedTransaction << endl;
+            fileToSave << reliefRequests[i].resolvedTransaction->ID << endl;
         else fileToSave << "nullptr" << endl;
     }
     fileToSave.close();
