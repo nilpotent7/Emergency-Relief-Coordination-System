@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <iomanip>
 #include <fstream>
 #include <ctime>
 using namespace std;
@@ -12,6 +13,18 @@ const int MAX_REQUESTS = 100;
 
 const int MAX_FAMILIES_PER_CENTER = 10;
 const int MAX_TRANSACTIONS_PER_CENTER = 10;
+
+// urgency weights per supply, sorted by importance
+const int WATER_WEIGHT = 5;
+const int MEDICINE_WEIGHT = 3;
+const int FOOD_WEIGHT = 1;
+
+// minimum stock amounts a center should hold, before an alert is raised
+const int MIN_WATER_STOCK = 100;
+const int MIN_MEDICINE_STOCK = 20;
+const int MIN_FOOD_STOCK = 50;
+
+struct Center; // declared ahead, since Family points to a Center
 
 struct Supplies {
     int food;
@@ -321,4 +334,133 @@ void SaveData() {
         else fileToSave << "nullptr" << endl;
     }
     fileToSave.close();
+}
+
+
+
+
+// =====================================================================
+//                Urgency Calculation
+// =====================================================================
+
+int weightedSupplies(Supplies supplies)
+{
+    return supplies.water*WATER_WEIGHT + supplies.medicine*MEDICINE_WEIGHT + supplies.food*FOOD_WEIGHT;
+}
+
+float centerSuppliesPerMember(Center* center)
+{
+    int totalSupplies = weightedSupplies(center->stock);
+    int totalMembers = 0;
+
+    for(int i = 0; i < center->familyCount; i++)
+    {
+        totalSupplies += weightedSupplies(center->assignedFamilies[i]->stock);
+        totalMembers += center->assignedFamilies[i]->size;
+    }
+
+    if(totalMembers == 0)
+        return -1; // no families assigned, so there is no demand
+
+    return static_cast<float>(totalSupplies) / totalMembers;
+}
+
+Family* mostUrgentFamily()
+{
+    Family* mostUrgent = nullptr;
+    float lowestSupplies = 0;
+
+    for(int i = 0; i < totalFamiliesCount; i++)
+    {
+        float suppliesPerMember = weightedSupplies(allFamilies[i].stock) / static_cast<float>(allFamilies[i].size);
+        if(mostUrgent == nullptr || suppliesPerMember < lowestSupplies)
+        {
+            mostUrgent = &allFamilies[i];
+            lowestSupplies = suppliesPerMember;
+        }
+    }
+
+    return mostUrgent; // nullptr when no family is registered
+}
+
+Center* mostUrgentCenter()
+{
+    Center* mostUrgent = nullptr;
+    float lowestSupplies = 0;
+
+    for(int i = 0; i < centerCount; i++)
+    {
+        float suppliesPerMember = centerSuppliesPerMember(&centers[i]);
+
+        // centers without families are skipped
+        if(suppliesPerMember != -1 && (mostUrgent == nullptr || suppliesPerMember < lowestSupplies))
+        {
+            mostUrgent = &centers[i];
+            lowestSupplies = suppliesPerMember;
+        }
+    }
+
+    return mostUrgent; // nullptr when no center has families
+}
+
+
+
+
+// =====================================================================
+//                Functionality
+// =====================================================================
+
+void DisplayMenu() {
+    cout << "==============================================\n";
+    cout << "Option\tFunction\n";
+    cout << "----------------------------------------------\n";
+    cout << "1\tRegister Family\n";
+    cout << "2\tDisplay Family\n";
+    cout << "3\tChange Family's Center\n";
+    cout << "----------------------------------------------\n";
+    cout << "4\tRegister Center\n";
+    cout << "5\tDisplay Center\n";
+    cout << "----------------------------------------------\n";
+    cout << "6\tInventory Overview\n";
+    cout << "7\tRequests Overview\n";
+    cout << "8\tFamilies Overview\n";
+    cout << "9\tCenters Overview\n";
+    cout << "----------------------------------------------\n";
+    cout << "10\tView Families by Urgency\n";
+    cout << "11\tView Centers by Urgency\n";
+    cout << "12\tView Requests by Urgency\n";
+    cout << "----------------------------------------------\n";
+    cout << "13\tHandle Request\n";
+    cout << "==============================================\n";
+    cout << endl;
+}
+
+void DisplayAlert() {
+    Family* urgentFamily = mostUrgentFamily();
+    Center* urgentCenter = mostUrgentCenter();
+    int alertCount = 0;
+
+    cout << "==============================================\n";
+    cout << "                    ALERTS                    \n";
+    cout << "==============================================\n";
+    cout << fixed << setprecision(2);
+
+    if(urgentFamily != nullptr)
+    {
+        cout << "ALERT: Family " << urgentFamily->ID << " is lowest on supplies (most urgent)\n";
+        cout << "\tWeighted Supplies per Member: " << familySuppliesPerMember(urgentFamily) << endl;
+        alertCount++;
+    }
+
+    if(urgentCenter != nullptr)
+    {
+        cout << "ALERT: Center " << urgentCenter->ID << " is lowest on supplies (most urgent)\n";
+        cout << "\tWeighted Supplies per Member: " << centerSuppliesPerMember(urgentCenter) << endl;
+        alertCount++;
+    }
+
+    if(alertCount == 0)
+        cout << "No alerts right now!\n";
+
+    cout << "==============================================\n";
 }
