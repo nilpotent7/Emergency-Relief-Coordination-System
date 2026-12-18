@@ -84,16 +84,15 @@ Functionality (cli menu-driven):
 -----------------------------------------------------------------------
 Register family
 Display family
-Associate family to a center
+Reassociate a family to another center
 
 Register Center
 Display Center
 
-Display logs
-Inventory Summary
-Requests Overview
-Families Overview
-Centers Overview
+Inventory Summary (inventory across centers & families)
+Requests Overview (list of requests)
+Families Overview (associated center & inventory across families) 
+Centers Overview  (family count & inventory across centers)
 
 View families/centers sorted by urgency (low supply, high demand)
 View relief request sorted by urgency (close needed-by-date, high family urgency)

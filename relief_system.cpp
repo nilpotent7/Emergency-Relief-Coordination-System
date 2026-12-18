@@ -95,8 +95,8 @@ Center centers[MAX_CENTERS];
 int totalFamiliesCount = 0;
 Family allFamilies[MAX_FAMILIES];
 
-int reliefRequestCount = 0;
-TransactionRequest reliefRequests[MAX_REQUESTS];
+int requestCount = 0;
+TransactionRequest requests[MAX_REQUESTS];
 
 // =====================================================================
 //                Helper Functions
@@ -208,35 +208,35 @@ void LoadData() {
     fileToRead.close();
 
 
-    fileToRead.open("data/reliefRequests");
-    fileToRead >> reliefRequestCount;
-    for(int i = 0; i < reliefRequestCount; i++)
+    fileToRead.open("data/requests");
+    fileToRead >> requestCount;
+    for(int i = 0; i < requestCount; i++)
     {
-        fileToRead >> reliefRequests[i].ID;
+        fileToRead >> requests[i].ID;
 
         int enumVal;
         fileToRead >> enumVal;
-        reliefRequests[i].status = (RequestStatus)enumVal;
+        requests[i].status = (RequestStatus)enumVal;
 
-        fileToRead >> reliefRequests[i].requestedAt; 
-        fileToRead >> reliefRequests[i].neededBy; 
+        fileToRead >> requests[i].requestedAt; 
+        fileToRead >> requests[i].neededBy; 
 
-        if(reliefRequests[i].requestedBy == FamilyTarget)
-            fileToRead >> reliefRequests[i].target.family->ID;
-        else fileToRead >> reliefRequests[i].target.center->ID;
+        if(requests[i].requestedBy == FamilyTarget)
+            fileToRead >> requests[i].target.family->ID;
+        else fileToRead >> requests[i].target.center->ID;
 
-        fileToRead >> reliefRequests[i].requestedAmount.food >>
-                      reliefRequests[i].requestedAmount.water >>
-                      reliefRequests[i].requestedAmount.medicine;
+        fileToRead >> requests[i].requestedAmount.food >>
+                      requests[i].requestedAmount.water >>
+                      requests[i].requestedAmount.medicine;
 
 
-        fileToRead >> reliefRequests[i].resolvedAt;
+        fileToRead >> requests[i].resolvedAt;
 
         string IDRead;
         fileToRead >> IDRead;
         if(IDRead != "nullptr")
-            reliefRequests[i].resolvedTransaction = referenceTransactionByID(IDRead);
-        else reliefRequests[i].resolvedTransaction = nullptr;
+            requests[i].resolvedTransaction = referenceTransactionByID(IDRead);
+        else requests[i].resolvedTransaction = nullptr;
     }
     fileToRead.close();
 }
@@ -297,27 +297,27 @@ void SaveData() {
     fileToSave.close();
 
 
-    fileToSave.open("data/reliefRequests");
-    fileToSave << reliefRequestCount << endl;
-    for(int i = 0; i < reliefRequestCount; i++)
+    fileToSave.open("data/requests");
+    fileToSave << requestCount << endl;
+    for(int i = 0; i < requestCount; i++)
     {
-        fileToSave << reliefRequests[i].ID << endl;
-        fileToSave << static_cast<int>(reliefRequests[i].status) << endl;
-        fileToSave << reliefRequests[i].requestedAt << endl; 
-        fileToSave << reliefRequests[i].neededBy << endl; 
+        fileToSave << requests[i].ID << endl;
+        fileToSave << static_cast<int>(requests[i].status) << endl;
+        fileToSave << requests[i].requestedAt << endl; 
+        fileToSave << requests[i].neededBy << endl; 
 
-        if(reliefRequests[i].requestedBy == FamilyTarget)
-            fileToSave << reliefRequests[i].target.family->ID << endl;
-        else fileToSave << reliefRequests[i].target.center->ID << endl;
+        if(requests[i].requestedBy == FamilyTarget)
+            fileToSave << requests[i].target.family->ID << endl;
+        else fileToSave << requests[i].target.center->ID << endl;
 
-        fileToSave << reliefRequests[i].requestedAmount.food << " " << 
-                      reliefRequests[i].requestedAmount.water << " " << 
-                      reliefRequests[i].requestedAmount.medicine << endl;
+        fileToSave << requests[i].requestedAmount.food << " " << 
+                      requests[i].requestedAmount.water << " " << 
+                      requests[i].requestedAmount.medicine << endl;
 
 
-        fileToSave << reliefRequests[i].resolvedAt << endl; 
-        if(reliefRequests[i].resolvedTransaction != nullptr)
-            fileToSave << reliefRequests[i].resolvedTransaction->ID << endl;
+        fileToSave << requests[i].resolvedAt << endl; 
+        if(requests[i].resolvedTransaction != nullptr)
+            fileToSave << requests[i].resolvedTransaction->ID << endl;
         else fileToSave << "nullptr" << endl;
     }
     fileToSave.close();
