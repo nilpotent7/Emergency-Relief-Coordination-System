@@ -102,7 +102,48 @@ TransactionRequest reliefRequests[MAX_REQUESTS];
 //                Helper Functions
 // =====================================================================
 
-void LoadData() { }
+Family* referenceFamilyByID(string ID)
+{
+    for(int i = 0; i < totalFamiliesCount; i++)
+    {
+        if(allFamilies[i].ID == ID)
+        {
+            return &allFamilies[i];
+        }
+    }
+}
+
+Transaction* referenceTransactionByID(string ID)
+{
+    for(int i = 0; i < transactionsCount; i++)
+    {
+        if(transactions[i].ID == ID)
+        {
+            return &transactions[i];
+        }
+    }
+}
+
+Center* referenceCenterByID(string ID)
+{
+    for(int i = 0; i < centerCount; i++)
+    {
+        if(centers[i].ID == ID)
+        {
+            return &centers[i];
+        }
+    }
+}
+
+
+
+
+// =====================================================================
+//                File Handling
+// =====================================================================
+
+void LoadData() {
+}
 
 void SaveData() {
     ofstream fileToSave;
