@@ -1,10 +1,17 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 #include <ctime>
 using namespace std;
 
-const int MAX_FAMILIES_PER_CENTER = 100;
-const int MAX_TRANSACTIONS_PER_CENTER = 100;
+const int MAX_TRANSACTIONS = 100;
+const int MAX_FAMILIES = 100;
+const int MAX_CENTERS = 100;
+
+const int MAX_REQUESTS = 100;
+
+const int MAX_FAMILIES_PER_CENTER = 10;
+const int MAX_TRANSACTIONS_PER_CENTER = 10;
 
 struct Supplies {
     int food;
@@ -33,7 +40,7 @@ struct Family {
     string headCNIC; // unique key
     int size;
     
-    Center* assignedCenter;
+    Center* assignedCenter; // no need to save, one way link is enough
     Supplies stock;
 };
 
@@ -41,20 +48,35 @@ struct Center {
     string ID; // Denoted by CNNN
 
     Supplies stock;
+
+    int familyCount = 0;
     Family* assignedFamilies[MAX_FAMILIES_PER_CENTER];
+    
+    int distributionCount = 0;
     Transaction* distributions[MAX_TRANSACTIONS_PER_CENTER];
 };
 
 
-struct ReliefRequest {
+enum RequestTargetType {
+    CenterTarget, FamilyTarget
+};
+
+union Target {
+    Center* family;
+    Family* center;
+};
+
+
+struct TransactionRequest {
     string ID; // Denoted by RNNN
 
     RequestStatus status;
     time_t requestedAt;
-    
-    Family* requstedBy;
-    Supplies requestedAmount;
     time_t neededBy;
+    
+    RequestTargetType requestedBy;
+    Target target;
+    Supplies requestedAmount;
 
     // null until resolved
     // maybe use a union here
@@ -63,18 +85,103 @@ struct ReliefRequest {
 };
 
 
-struct ResupplyRequest {
-    string ID; // Denoted by SNNN
-    RequestStatus status;
-    time_t requestedAt;
-    
-    Center* requstedBy;
-    Supplies requestedAmount;
-    time_t neededBy;
+// Global Array Allocations with their respective size trackers
+int transactionsCount = 0;
+Transaction transactions[MAX_TRANSACTIONS];
 
-    // null until resolved
-    // maybe use a union here
-    time_t resolvedAt;
-    Transaction* resolvedTransaction;
-};
+int centerCount = 0;
+Center centers[MAX_CENTERS];
 
+int totalFamiliesCount = 0;
+Family allFamilies[MAX_FAMILIES];
+
+int reliefRequestCount = 0;
+TransactionRequest reliefRequests[MAX_REQUESTS];
+
+// =====================================================================
+//                Helper Functions
+// =====================================================================
+
+void LoadData() { }
+
+void SaveData() {
+    ofstream fileToSave;
+
+    fileToSave.open("data/transactions");
+    fileToSave << transactionsCount << endl;
+    for(int i = 0; i < transactionsCount; i++)
+    {
+        fileToSave << transactions[i].ID << endl;
+        fileToSave << transactions[i].toID << endl;
+        fileToSave << transactions[i].fromID << endl;
+        fileToSave << transactions[i].suppliesAmount.food << " " << 
+                      transactions[i].suppliesAmount.water << " " << 
+                      transactions[i].suppliesAmount.medicine << endl;
+
+    }
+    fileToSave.close();
+
+
+    fileToSave.open("data/families");
+    fileToSave << totalFamiliesCount << endl;
+    for(int i = 0; i < totalFamiliesCount; i++)
+    {
+        fileToSave << allFamilies[i].ID << endl;
+        fileToSave << allFamilies[i].headCNIC << endl;
+        fileToSave << allFamilies[i].size << endl;
+        fileToSave << allFamilies[i].stock.food << " " << 
+                      allFamilies[i].stock.water << " " << 
+                      allFamilies[i].stock.medicine << endl;
+
+    }
+    fileToSave.close();
+
+ 
+    fileToSave.open("data/centers");
+    fileToSave << centerCount << endl;
+    for(int i = 0; i < centerCount; i++)
+    {
+        fileToSave << centers[i].ID << endl;
+        fileToSave << centers[i].stock.food << " " << 
+                      centers[i].stock.water << " " << 
+                      centers[i].stock.medicine << endl;
+
+        // save assigned family IDs
+        fileToSave << centers[i].familyCount << endl;
+        for(int j = 0; j < centers[i].familyCount; j++)
+            centers[i].assignedFamilies[j]->ID;
+
+        // save logged transaction IDs
+        fileToSave << centers[i].distributionCount << endl;
+        for(int j = 0; j < centers[i].distributionCount; j++)
+            centers[i].distributions[j]->ID;
+
+    }
+    fileToSave.close();
+
+
+    fileToSave.open("data/reliefRequests");
+    fileToSave << reliefRequestCount << endl;
+    for(int i = 0; i < reliefRequestCount; i++)
+    {
+        fileToSave << reliefRequests[i].ID << endl;
+        fileToSave << reliefRequests[i].status << endl;  // static cast maybe
+        fileToSave << reliefRequests[i].requestedAt << endl; 
+        fileToSave << reliefRequests[i].neededBy << endl; 
+
+        if(reliefRequests[i].requestedBy == FamilyTarget)
+            fileToSave << reliefRequests[i].target.family->ID << endl;
+        else fileToSave << reliefRequests[i].target.center->ID << endl;
+
+        fileToSave << reliefRequests[i].requestedAmount.food << " " << 
+                      reliefRequests[i].requestedAmount.water << " " << 
+                      reliefRequests[i].requestedAmount.medicine << endl;
+
+
+        fileToSave << reliefRequests[i].resolvedAt << endl; 
+        if(reliefRequests[i].resolvedTransaction != nullptr)
+            fileToSave << reliefRequests[i].resolvedTransaction << endl;
+        else fileToSave << "nullptr" << endl;
+    }
+    fileToSave.close();
+}
