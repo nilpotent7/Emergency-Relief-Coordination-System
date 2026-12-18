@@ -143,6 +143,102 @@ Center* referenceCenterByID(string ID)
 // =====================================================================
 
 void LoadData() {
+    ifstream fileToRead;
+
+    fileToRead.open("data/transactions");
+    fileToRead >> transactionsCount;
+    for(int i = 0; i < transactionsCount; i++)
+    {
+        fileToRead >> transactions[i].ID;
+        fileToRead >> transactions[i].toID;
+        fileToRead >> transactions[i].fromID;
+        fileToRead >> transactions[i].suppliesAmount.food >>
+                      transactions[i].suppliesAmount.water >>
+                      transactions[i].suppliesAmount.medicine;
+
+    }
+    fileToRead.close();
+
+
+    fileToRead.open("data/families");
+    fileToRead >> totalFamiliesCount;
+    for(int i = 0; i < totalFamiliesCount; i++)
+    {
+        fileToRead >> allFamilies[i].ID;
+        fileToRead >> allFamilies[i].headCNIC;
+        fileToRead >> allFamilies[i].size;
+        fileToRead >> allFamilies[i].stock.food >>
+                      allFamilies[i].stock.water >>
+                      allFamilies[i].stock.medicine;
+
+    }
+    fileToRead.close();
+
+ 
+    fileToRead.open("data/centers");
+    fileToRead >> centerCount;
+    for(int i = 0; i < centerCount; i++)
+    {
+        fileToRead >> centers[i].ID;
+        fileToRead >> centers[i].stock.food >>
+                      centers[i].stock.water >>
+                      centers[i].stock.medicine;
+
+
+        string IDRead;
+
+        // save assigned family IDs
+        fileToRead >> centers[i].familyCount;
+        for(int j = 0; j < centers[i].familyCount; j++)
+        {
+            fileToRead >> IDRead;
+            centers[i].assignedFamilies[j] = referenceFamilyByID(IDRead);
+            centers[i].assignedFamilies[j]->assignedCenter = &centers[i]; // relink the pointer
+        }
+
+        // save logged transaction IDs
+        fileToRead >> centers[i].distributionCount;
+        for(int j = 0; j < centers[i].distributionCount; j++)
+        {
+            fileToRead >> IDRead;
+            centers[i].distributions[j] = referenceTransactionByID(IDRead);
+        }
+
+    }
+    fileToRead.close();
+
+
+    fileToRead.open("data/reliefRequests");
+    fileToRead >> reliefRequestCount;
+    for(int i = 0; i < reliefRequestCount; i++)
+    {
+        fileToRead >> reliefRequests[i].ID;
+
+        int enumVal;
+        fileToRead >> enumVal;
+        reliefRequests[i].status = (RequestStatus)enumVal;
+
+        fileToRead >> reliefRequests[i].requestedAt; 
+        fileToRead >> reliefRequests[i].neededBy; 
+
+        if(reliefRequests[i].requestedBy == FamilyTarget)
+            fileToRead >> reliefRequests[i].target.family->ID;
+        else fileToRead >> reliefRequests[i].target.center->ID;
+
+        fileToRead >> reliefRequests[i].requestedAmount.food >>
+                      reliefRequests[i].requestedAmount.water >>
+                      reliefRequests[i].requestedAmount.medicine;
+
+
+        fileToRead >> reliefRequests[i].resolvedAt;
+
+        string IDRead;
+        fileToRead >> IDRead;
+        if(IDRead != "nullptr")
+            reliefRequests[i].resolvedTransaction = referenceTransactionByID(IDRead);
+        else reliefRequests[i].resolvedTransaction = nullptr;
+    }
+    fileToRead.close();
 }
 
 void SaveData() {
