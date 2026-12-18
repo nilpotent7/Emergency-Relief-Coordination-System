@@ -110,3 +110,12 @@ The IDs are actual references saved, pointers are runtime-only, created on start
 Alert System:
 A permanent card on the CLI which displays most important alerts (center's supply shortage, family's request urgency, 
 Minimum stock amounts for Food, Water, and Medicine.
+
+Urgency Calculation:
+- Supplies Weight per member
+Water -> Highest Weight   (5x)
+Medicine -> Medium Weight (3x)
+Food -> Low Weight        (1x)
+This is divided by the family size
+For centers, the supplies (with families' combined) is divided by total member count across all families
+- Lowest Inventory => Most Urgent
